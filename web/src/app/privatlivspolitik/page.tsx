@@ -13,7 +13,7 @@ export default function Privatlivspolitik() {
   return (
     <LegalLayout
       title="Privatlivspolitik"
-      lastUpdated="oktober 2026"
+      lastUpdated="november 2026"
     >
       <h2>1. Dataansvarlig</h2>
       <p>
@@ -33,7 +33,8 @@ export default function Privatlivspolitik() {
       <ul>
         <li>
           <strong>Kontaktoplysninger</strong> (navn, email, telefon) - når du
-          booker et møde, henter vores AI-guide, eller sender os en henvendelse
+          booker et møde, skriver dig op til vores webinarer, eller sender os en
+          henvendelse
         </li>
         <li>
           <strong>Virksomhedsoplysninger</strong> (firmanavn, branche) - når du
@@ -64,6 +65,7 @@ export default function Privatlivspolitik() {
           Besvare henvendelser og levere den ydelse du har bedt om (fx booking
           af møde)
         </li>
+        <li>Invitationer til vores gratis webinarer, hvis du har skrevet dig op til dem</li>
         <li>Udsendelse af nyhedsbrev og relevant materiale, hvis du har tilmeldt dig</li>
         <li>Forbedring af vores hjemmeside og ydelser</li>
         <li>Overholdelse af lovgivning (bogføringsloven m.fl.)</li>
@@ -76,7 +78,8 @@ export default function Privatlivspolitik() {
       <ul>
         <li>
           <strong>Dit samtykke</strong> (GDPR art. 6, stk. 1, litra a) - fx
-          ved tilmelding til nyhedsbrev
+          når du skriver dig op til vores webinarer eller tilmelder dig et
+          nyhedsbrev
         </li>
         <li>
           <strong>Kontrakt</strong> (GDPR art. 6, stk. 1, litra b) - når du er
@@ -94,6 +97,10 @@ export default function Privatlivspolitik() {
       </p>
       <ul>
         <li>Kundedata: op til 5 år efter sidste kontakt (bogføringsloven)</li>
+        <li>
+          Tilmelding til webinar-invitationer: indtil du afmelder dig (der er et
+          afmeldingslink i hver mail)
+        </li>
         <li>Nyhedsbrev-tilmelding: indtil du framelder dig</li>
         <li>Kontaktformular: op til 12 måneder hvis du ikke bliver kunde</li>
       </ul>
@@ -124,6 +131,10 @@ export default function Privatlivspolitik() {
         </li>
         <li>
           <strong>ActiveCampaign</strong> - email-marketing og CRM
+        </li>
+        <li>
+          <strong>Resend</strong> - afsendelse af emails, herunder invitationer
+          til vores webinarer
         </li>
         <li>
           <strong>Cloudflare</strong> - CDN og sikkerhed

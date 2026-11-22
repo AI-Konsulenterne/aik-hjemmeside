@@ -4,7 +4,7 @@ import { leadLogLine } from "@/lib/leadLog";
 /**
  * Ring-op-formularen på /kontakt.
  *
- * Samme leveringskanaler som /api/subscribe og /api/ai-analyse:
+ * Leveringskanaler:
  *   - LeadAgent (X-API-Key, LEADAGENT_WEBHOOK_KEY)
  *   - Email til Alexander med kopi til Nicholas via Resend (RESEND_API_KEY)
  *   - Slack (SLACK_WEBHOOK_URL)

@@ -83,13 +83,12 @@ NEXT_PUBLIC_COOKIEBOT_ID = <tomt indtil I har ID>
 NEXT_PUBLIC_GA_ID = <tomt indtil I har GA4-property>
 ```
 
-**ActiveCampaign (tilføj senere):**
+**Webinar-listen på /webinar (Resend):**
 ```
-ACTIVECAMPAIGN_API_URL = 
-ACTIVECAMPAIGN_API_KEY = 
-ACTIVECAMPAIGN_LIST_ID = 
-ACTIVECAMPAIGN_TAG = ai-guide-download
+RESEND_CONTACTS_API_KEY = <Resend-nøgle med Full access>
+RESEND_WEBINAR_SEGMENT_ID = <id på segmentet "Webinar" i Resend → Audience>
 ```
+Uden dem afviser /webinar tilmeldinger i produktion i stedet for at tabe dem.
 
 Tomme variabler er OK — siden virker uden dem (fallback-adfærd i koden).
 

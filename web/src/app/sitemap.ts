@@ -30,6 +30,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number }> = [
   { path: "/ai-i-e-commerce", priority: 0.8 },
   { path: "/cases", priority: 0.8 },
   { path: "/viden-om-ai", priority: 0.8 },
+  { path: "/webinar", priority: 0.7 },
   { path: "/om-os", priority: 0.7 },
   { path: "/kontakt", priority: 0.7 },
   { path: "/cookiepolitik", priority: 0.3 },

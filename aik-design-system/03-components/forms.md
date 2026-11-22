@@ -1,6 +1,6 @@
 # Forms
 
-Reference: `src/components/ui/NewsletterForm.tsx`, `src/components/ui/GuideForm.tsx`.
+Reference: `src/components/ui/WebinarForm.tsx` (kun email), `src/components/ui/CallbackForm.tsx` (flere felter).
 
 ## Generelle regler
 
@@ -9,13 +9,13 @@ Reference: `src/components/ui/NewsletterForm.tsx`, `src/components/ui/GuideForm.
 - **Inline validation** kun ved submit-fejl, ikke "live" mens brugeren skriver.
 - **Knappen får sin egen loading-state** — ingen separat spinner-element.
 
-## Newsletter / Lead magnet pattern
+## Email-tilmelding (fx webinar-listen)
 
 ```tsx
 "use client";
 import { useState, FormEvent } from "react";
 
-export default function EmailCapture({ source }: { source: string }) {
+export default function EmailCapture() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -23,10 +23,10 @@ export default function EmailCapture({ source }: { source: string }) {
     e.preventDefault();
     setState("loading");
     try {
-      const res = await fetch("/api/subscribe", {
+      const res = await fetch("/api/webinar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source }),
+        body: JSON.stringify({ email }),
       });
       if (!res.ok) throw new Error();
       setState("success");
@@ -38,7 +38,7 @@ export default function EmailCapture({ source }: { source: string }) {
   if (state === "success") {
     return (
       <p className="text-gray-700">
-        Tak! Vi har sendt guiden til <strong>{email}</strong>.
+        Tak! Vi skriver til <strong>{email}</strong>, når næste webinar er på plads.
       </p>
     );
   }
@@ -61,7 +61,7 @@ export default function EmailCapture({ source }: { source: string }) {
         className="px-6 py-3 rounded-full font-semibold bg-primary text-white
                    hover:bg-primary-dark disabled:opacity-50 transition-all"
       >
-        {state === "loading" ? "Sender..." : "Hent guiden"}
+        {state === "loading" ? "Sender..." : "Giv mig besked"}
       </button>
       {state === "error" && (
         <p className="text-red-600 text-sm">Noget gik galt. Prøv igen.</p>
@@ -85,7 +85,7 @@ export default function EmailCapture({ source }: { source: string }) {
 
 ## Success-copy
 
-- ✅ *"Tak! Vi har sendt guiden til [email]."*
+- ✅ *"Tak! Vi skriver til [email], når næste webinar er på plads."*
 - ✅ *"Tak — vi vender tilbage inden for 24 timer."*
 - ❌ *"Form submitted successfully."*
 - ❌ *"Thank you for your submission!"*

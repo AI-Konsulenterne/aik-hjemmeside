@@ -143,11 +143,11 @@ Brug research-backed tal (McKinsey, MIT, Harvard) — ikke AIK-specifikke:
 - Sekundær CTA: Cal.com booking knap
 - Mobil-optimeret (thumb-friendly)
 
-### Lead Magnet — PDF download
-- **Titel:** "Hvad kan AI egentlig? + Sådan kommer din virksomhed i gang"
-- **Gating:** Email mod download via ActiveCampaign
-- **Flow:** Bruger giver email → ActiveCampaign sender PDF automatisk → nurture-flow
-- **Placering:** Dedikeret sektion på forsiden + egen landingsside `/ai-guide`
+### Webinar-listen — `/webinar`
+- **Tilbud:** Gratis online webinarer om AI. Folk skriver sig op og får en mail, når næste webinar er på plads
+- **Flow:** Email → `/api/webinar` → segmentet "Webinar" i Resend (+ LEAD-LOG i Slack). Invitationen sendes som en Broadcast fra Resend med deres afmeldingslink
+- **Samtykke:** Formularen siger præcis, hvad der sendes (kun webinar-invitationer) og at man kan afmelde med ét klik
+- AI-guiden (PDF og AI-analysen) er fjernet helt (november 2026). `/ai-guide` sender videre til `/webinar`
 
 ---
 
@@ -163,7 +163,7 @@ Brug research-backed tal (McKinsey, MIT, Harvard) — ikke AIK-specifikke:
 | `/viden-om-ai` | Blog / content marketing |
 | `/om-os` | Tillid — teamet bag |
 | `/kontakt` | Sekundær konvertering |
-| `/ai-guide` | Lead magnet landingsside |
+| `/webinar` | Tilmelding til besked om gratis webinarer |
 
 ---
 
@@ -221,7 +221,7 @@ Teammedlemmer
 - **Cookiebot** håndterer consent — ingen tracking uden accept
 - **Cal.com widget:** Loader kun efter cookie-accept
 - **Google Analytics 4:** Anonymiseret IP, loader kun efter consent
-- **ActiveCampaign:** Kun email-capture ved aktiv tilmelding (lead magnet)
+- **Webinar-listen (Resend):** Kun ved aktiv tilmelding på `/webinar`, afmelding med ét klik i hver mail
 
 ---
 
@@ -238,12 +238,11 @@ Teammedlemmer
 │   │   ├── ui/                 # Genbrugelige UI-elementer
 │   │   ├── sections/           # Sidespecifikke sektioner
 │   │   ├── PopupPhone.tsx      # 10-sek popup med Alexanders nr.
-│   │   ├── BottomBar.tsx       # Fast ring-til-os bar
-│   │   └── LeadMagnet.tsx      # PDF download formular
+│   │   └── BottomBar.tsx       # Fast ring-til-os bar
 │   ├── lib/                    # Utilities, Strapi client
 │   ├── styles/                 # Globale styles
 │   └── content/                # Statisk indhold / copy
-├── public/                     # Assets, PDF lead magnet
+├── public/                     # Assets
 ├── .env.local                  # Miljøvariabler (aldrig commit)
 └── CLAUDE.md                   # Denne fil
 ```
@@ -263,9 +262,9 @@ NEXT_PUBLIC_GA_ID=
 # Cookiebot
 NEXT_PUBLIC_COOKIEBOT_ID=
 
-# ActiveCampaign
-ACTIVECAMPAIGN_API_URL=
-ACTIVECAMPAIGN_API_KEY=
+# Resend (webinar-listen, se .env.example)
+RESEND_CONTACTS_API_KEY=
+RESEND_WEBINAR_SEGMENT_ID=
 
 # Cal.com
 NEXT_PUBLIC_CAL_USERNAME=

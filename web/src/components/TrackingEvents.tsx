@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
 
 const CTA_SELECTOR =
-  'a[href="/kontakt"], a[href^="/kontakt#"], a[href="/ai-guide"], a[href="#kontakt"], a[href$="#lektion"]';
+  'a[href="/kontakt"], a[href^="/kontakt#"], a[href="#kontakt"], a[href$="#lektion"]';
 
 function placementOf(el: Element): string {
   const explicit = el.closest<HTMLElement>("[data-cta-placement]")?.dataset

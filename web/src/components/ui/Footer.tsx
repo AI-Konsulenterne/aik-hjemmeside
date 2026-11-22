@@ -19,6 +19,7 @@ const solutionLinks = [
 const companyLinks = [
   { label: "Cases", href: "/cases" },
   { label: "Viden om AI", href: "/viden-om-ai" },
+  { label: "Gratis webinarer", href: "/webinar" },
   { label: "Om os", href: "/om-os" },
   { label: "Kontakt", href: "/kontakt" },
 ];
