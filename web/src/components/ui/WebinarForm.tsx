@@ -7,6 +7,7 @@ const fieldClass =
 
 export default function WebinarForm({ className = "" }: { className?: string }) {
   const [email, setEmail] = useState("");
+  const [newsletter, setNewsletter] = useState(false);
   const [hp, setHp] = useState("");
   const [loading, setLoading] = useState(false);
   const [signedUp, setSignedUp] = useState("");
@@ -23,6 +24,7 @@ export default function WebinarForm({ className = "" }: { className?: string }) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
+          newsletter,
           hp,
           ref: typeof document !== "undefined" ? document.referrer : "",
         }),
@@ -47,7 +49,7 @@ export default function WebinarForm({ className = "" }: { className?: string }) 
         </p>
         <p className="text-body text-gray-700 mt-2">
           Vi skriver til <strong className="font-semibold">{signedUp}</strong>, når
-          næste webinar er på plads.
+          næste webinar er på plads{newsletter ? ", og når nyhedsbrevet kommer" : ""}.
         </p>
       </div>
     );
@@ -74,6 +76,20 @@ export default function WebinarForm({ className = "" }: { className?: string }) 
           onChange={(e) => setEmail(e.target.value)}
           className={fieldClass}
         />
+      </label>
+
+      {/* Samtykke til nyhedsbrevet er frivilligt og hænger ikke sammen med webinarerne. */}
+      <label className="mt-4 flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          name="newsletter"
+          checked={newsletter}
+          onChange={(e) => setNewsletter(e.target.checked)}
+          className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 accent-primary"
+        />
+        <span className="text-sm text-gray-700">
+          Send mig også jeres nyhedsbrev om AI, når det kommer
+        </span>
       </label>
 
       {/* Skjult felt til robotter. Mennesker ser det ikke og udfylder det ikke. */}
@@ -105,8 +121,8 @@ export default function WebinarForm({ className = "" }: { className?: string }) 
         {loading ? "Sender..." : "Giv mig besked"}
       </button>
       <p className="text-sm text-gray-500 mt-4">
-        Vi skriver kun, når vi holder et gratis webinar. Du kan afmelde dig med ét klik i
-        hver mail. Læs vores{" "}
+        Vi skriver kun om det, du har sagt ja til, og du kan afmelde dig med ét klik i hver
+        mail. Læs vores{" "}
         <a href="/privatlivspolitik" className="underline hover:text-gray-900">
           privatlivspolitik
         </a>

@@ -83,12 +83,16 @@ NEXT_PUBLIC_COOKIEBOT_ID = <tomt indtil I har ID>
 NEXT_PUBLIC_GA_ID = <tomt indtil I har GA4-property>
 ```
 
-**Webinar-listen på /webinar (Resend):**
+**Tilmeldinger på /webinar (Resend → Audience):**
 ```
 RESEND_CONTACTS_API_KEY = <Resend-nøgle med Full access>
-RESEND_WEBINAR_SEGMENT_ID = <id på segmentet "Webinar" i Resend → Audience>
+RESEND_SEGMENT_ID = <id på segmentet til tilmeldingerne>
+RESEND_WEBINAR_TOPIC_ID = <id på emnet "Webinarer", standard Opt-out>
+RESEND_NEWSLETTER_TOPIC_ID = <id på emnet "Nyhedsbrev", standard Opt-out>
 ```
 Uden dem afviser /webinar tilmeldinger i produktion i stedet for at tabe dem.
+Vælg altid emnet, når der sendes en Broadcast. Uden emne går mailen til hele
+segmentet, også til dem der ikke har sagt ja til netop det.
 
 Tomme variabler er OK — siden virker uden dem (fallback-adfærd i koden).
 

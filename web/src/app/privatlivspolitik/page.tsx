@@ -134,7 +134,7 @@ export default function Privatlivspolitik() {
         </li>
         <li>
           <strong>Resend</strong> - afsendelse af emails, herunder invitationer
-          til vores webinarer
+          til vores webinarer og nyhedsbrevet
         </li>
         <li>
           <strong>Cloudflare</strong> - CDN og sikkerhed

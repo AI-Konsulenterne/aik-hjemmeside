@@ -145,8 +145,8 @@ Brug research-backed tal (McKinsey, MIT, Harvard) — ikke AIK-specifikke:
 
 ### Webinar-listen — `/webinar`
 - **Tilbud:** Gratis online webinarer om AI. Folk skriver sig op og får en mail, når næste webinar er på plads
-- **Flow:** Email → `/api/webinar` → segmentet "Webinar" i Resend (+ LEAD-LOG i Slack). Invitationen sendes som en Broadcast fra Resend med deres afmeldingslink
-- **Samtykke:** Formularen siger præcis, hvad der sendes (kun webinar-invitationer) og at man kan afmelde med ét klik
+- **Flow:** Email → `/api/webinar` → ét segment i Resend med emnet (Topic) "Webinarer", og "Nyhedsbrev" hvis de sætter flueben (+ LEAD-LOG i Slack). Mails sendes som Broadcasts fra Resend med deres afmeldingslink
+- **Samtykke:** Nyhedsbrevet er et frivilligt flueben, der ikke er sat på forhånd. Begge emner har standard "Opt-out", så kun dem der har sagt ja, får mails. Vælg **altid** emnet, når der sendes: uden emne går mailen til hele segmentet
 - AI-guiden (PDF og AI-analysen) er fjernet helt (november 2026). `/ai-guide` sender videre til `/webinar`
 
 ---
@@ -221,7 +221,7 @@ Teammedlemmer
 - **Cookiebot** håndterer consent — ingen tracking uden accept
 - **Cal.com widget:** Loader kun efter cookie-accept
 - **Google Analytics 4:** Anonymiseret IP, loader kun efter consent
-- **Webinar-listen (Resend):** Kun ved aktiv tilmelding på `/webinar`, afmelding med ét klik i hver mail
+- **Webinar-listen og nyhedsbrevet (Resend):** Kun ved aktiv tilmelding på `/webinar` (nyhedsbrevet kun med flueben), afmelding med ét klik i hver mail
 
 ---
 
@@ -262,9 +262,11 @@ NEXT_PUBLIC_GA_ID=
 # Cookiebot
 NEXT_PUBLIC_COOKIEBOT_ID=
 
-# Resend (webinar-listen, se .env.example)
+# Resend (tilmeldinger på /webinar, se .env.example)
 RESEND_CONTACTS_API_KEY=
-RESEND_WEBINAR_SEGMENT_ID=
+RESEND_SEGMENT_ID=
+RESEND_WEBINAR_TOPIC_ID=
+RESEND_NEWSLETTER_TOPIC_ID=
 
 # Cal.com
 NEXT_PUBLIC_CAL_USERNAME=

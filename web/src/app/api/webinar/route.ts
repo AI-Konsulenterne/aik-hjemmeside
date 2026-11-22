@@ -2,15 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { leadLogLine } from "@/lib/leadLog";
 
 /**
- * Tilmelding til besked om næste webinar (/webinar).
+ * Tilmelding på /webinar: besked om næste webinar og, hvis man sætter
+ * flueben, nyhedsbrevet.
  *
- * Emailen lægges i et segment i Resend. Invitationen sendes derfra som en
- * Broadcast med Resends afmeldingslink, så afmeldinger håndteres af Resend.
- *   - RESEND_WEBINAR_SEGMENT_ID: segmentet tilmeldingerne lægges i
+ * Alle tilmeldinger ligger i ét segment i Resend. Hvad den enkelte har sagt ja
+ * til, står i to emner (Topics), begge med standard "Opt-out", så kun dem der
+ * selv har sagt ja, får mails:
+ *   - RESEND_SEGMENT_ID: segmentet tilmeldingerne lægges i
+ *   - RESEND_WEBINAR_TOPIC_ID: emnet "Webinarer" (alle tilmeldinger)
+ *   - RESEND_NEWSLETTER_TOPIC_ID: emnet "Nyhedsbrev" (kun med flueben)
  *   - RESEND_CONTACTS_API_KEY: nøgle med "Full access" (falder tilbage til
  *     RESEND_API_KEY). En nøgle med kun "Sending access" må ikke oprette
  *     kontakter og giver 401 restricted_api_key.
  *   - Slack (SLACK_WEBHOOK_URL) får en linje med LEAD-LOG som de andre formularer.
+ *
+ * Mails sendes som Broadcasts fra Resend. Vælg ALTID emnet, når der sendes:
+ * uden emne går mailen til hele segmentet, også til dem der kun har sagt ja
+ * til det andet emne eller har afmeldt sig emnet.
  *
  * Resends dokumentation siger ikke, hvad der sker, når samme email oprettes to
  * gange, eller lægges i et segment den allerede er i. Derfor slås kontakten op
@@ -18,7 +26,9 @@ import { leadLogLine } from "@/lib/leadLog";
  */
 
 const RESEND_KEY = process.env.RESEND_CONTACTS_API_KEY || process.env.RESEND_API_KEY;
-const SEGMENT_ID = process.env.RESEND_WEBINAR_SEGMENT_ID;
+const SEGMENT_ID = process.env.RESEND_SEGMENT_ID;
+const WEBINAR_TOPIC_ID = process.env.RESEND_WEBINAR_TOPIC_ID;
+const NEWSLETTER_TOPIC_ID = process.env.RESEND_NEWSLETTER_TOPIC_ID;
 const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,6 +37,7 @@ const FAILED =
 
 type Payload = {
   email?: unknown;
+  newsletter?: unknown;
   /** Skjult felt, som kun robotter udfylder. */
   hp?: unknown;
   ref?: unknown;
@@ -45,8 +56,8 @@ async function resend(method: "GET" | "POST" | "PATCH", path: string, body?: unk
   return { ok: res.ok, status: res.status, data };
 }
 
-/** Sætter emailen på webinar-listen. Returnerer true, når den står der. */
-async function addToWebinarList(email: string): Promise<boolean> {
+/** Skriver emailen op. Returnerer true, når den står i segmentet med de valgte emner. */
+async function subscribe(email: string, newsletter: boolean): Promise<boolean> {
   const contactPath = `/contacts/${encodeURIComponent(email)}`;
   const existing = await resend("GET", contactPath);
 
@@ -68,18 +79,26 @@ async function addToWebinarList(email: string): Promise<boolean> {
   }
 
   const added = await resend("POST", `${contactPath}/segments/${encodeURIComponent(SEGMENT_ID!)}`);
-  if (added.ok) return true;
-
   // Kendte kontakter står måske allerede i segmentet. Om Resend så svarer med en
   // konflikt- eller valideringsfejl er ikke dokumenteret, så de svar regnes som
   // "står der allerede". Nye kontakter regnes aldrig sådan, så en forkert
   // opsætning viser sig ved første nye tilmelding.
-  if (existing.ok && (added.status === 409 || added.status === 422)) {
-    console.warn(`[Webinar] ${added.status} ved segment for kendt kontakt - regnes som allerede tilmeldt:`, added.data);
-    return true;
+  const inSegment = added.ok || (existing.ok && (added.status === 409 || added.status === 422));
+  if (!inSegment) {
+    console.error(`[Webinar] Kunne ikke lægge kontakten i segmentet (${added.status}):`, added.data);
+    return false;
   }
-  console.error(`[Webinar] Kunne ikke lægge kontakten i segmentet (${added.status}):`, added.data);
-  return false;
+
+  // Kun det, der er sagt ja til nu, sendes med. Et manglende flueben afmelder
+  // ikke et nyhedsbrev, man har sagt ja til tidligere.
+  const topics = [{ id: WEBINAR_TOPIC_ID, subscription: "opt_in" }];
+  if (newsletter) topics.push({ id: NEWSLETTER_TOPIC_ID, subscription: "opt_in" });
+  const subscribed = await resend("PATCH", `${contactPath}/topics`, topics);
+  if (!subscribed.ok) {
+    console.error(`[Webinar] Kunne ikke sætte emner (${subscribed.status}):`, subscribed.data);
+    return false;
+  }
+  return true;
 }
 
 async function notifySlack(text: string) {
@@ -108,26 +127,27 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    const newsletter = body.newsletter === true;
 
-    if (!RESEND_KEY || !SEGMENT_ID) {
+    if (!RESEND_KEY || !SEGMENT_ID || !WEBINAR_TOPIC_ID || !NEWSLETTER_TOPIC_ID) {
       if (process.env.NODE_ENV !== "production") {
-        console.log(`[Webinar] Modtaget (Resend er ikke sat op): ${email}`);
+        console.log(`[Webinar] Modtaget (Resend er ikke sat op): ${email}${newsletter ? " + nyhedsbrev" : ""}`);
         return NextResponse.json({ success: true, mode: "dev-no-delivery" });
       }
       // I produktion må en tilmelding aldrig forsvinde i stilhed.
-      console.error("[Webinar] RESEND_WEBINAR_SEGMENT_ID eller Resend-nøgle mangler. Tilmeldingen blev ikke gemt.");
+      console.error("[Webinar] Resend-nøgle, segment eller emner mangler. Tilmeldingen blev ikke gemt.");
       return NextResponse.json({ error: FAILED }, { status: 503 });
     }
 
-    if (!(await addToWebinarList(email))) {
+    if (!(await subscribe(email, newsletter))) {
       return NextResponse.json({ error: FAILED }, { status: 502 });
     }
 
     const sourceUrl = req.headers.get("referer") || "https://ai-konsulenterne.dk/webinar";
     const logLine = leadLogLine({ form: "webinar", pageUrl: sourceUrl, referrer: body.ref });
-    await notifySlack(`:calendar: Ny på webinar-listen: *${email}*\n${logLine}`).catch((err) =>
-      console.error("[Webinar] Slack fejlede:", err),
-    );
+    await notifySlack(
+      `:calendar: Ny på webinar-listen${newsletter ? " (+ nyhedsbrev)" : ""}: *${email}*\n${logLine}`,
+    ).catch((err) => console.error("[Webinar] Slack fejlede:", err));
 
     return NextResponse.json({ success: true });
   } catch (error) {
