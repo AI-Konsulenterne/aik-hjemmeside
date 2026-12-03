@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 const points = [
   "Vi viser, hvordan AI bruges i praksis, med eksempler fra danske virksomheder.",
-  "Du kan stille dine spørgsmål undervejs.",
+  "Vi slutter af med en Q&A, hvor du kan stille dine spørgsmål.",
   "Det er gratis og foregår online.",
 ];
 
